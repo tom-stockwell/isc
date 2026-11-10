@@ -1,0 +1,47 @@
+# Installs just (and optionally cocogitto) from their projects' own GitHub
+# releases, at pinned versions with pinned checksums, instead of relying on
+# third-party setup actions. Workflows then run the same just recipes as a local
+# checkout. Linux x86_64 runners only.
+name: Set up tools
+description: Install just and, optionally, cocogitto (cog)
+
+inputs:
+  cog:
+    description: Also install cocogitto (cog)
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Install just
+      shell: bash
+      env:
+        VERSION: "1.59.0"
+        SHA256: 409044617b6f06517c1035e55ca38c8c856ff8b650e41bc2aa1ef82d5903a23e
+      run: |
+        set -euo pipefail
+        dir="$RUNNER_TEMP/tools/bin"
+        mkdir -p "$dir"
+        archive="$RUNNER_TEMP/just.tar.gz"
+        curl -fsSL -o "$archive" "https://github.com/casey/just/releases/download/$VERSION/just-$VERSION-x86_64-unknown-linux-musl.tar.gz"
+        echo "$SHA256  $archive" | sha256sum -c -
+        tar -xzf "$archive" -C "$dir" just
+        echo "$dir" >> "$GITHUB_PATH"
+
+    - name: Install cocogitto
+      if: inputs.cog == 'true'
+      shell: bash
+      env:
+        VERSION: "7.0.0"
+        # cocogitto publishes no checksum file; this is the digest GitHub's release
+        # API reports for the asset.
+        SHA256: e03938ff2c4c86d71c00c0f3284dbbe95c5ca76fe34a51f33e945c23010d59bb
+      run: |
+        set -euo pipefail
+        dir="$RUNNER_TEMP/tools/bin"
+        mkdir -p "$dir"
+        archive="$RUNNER_TEMP/cocogitto.tar.gz"
+        curl -fsSL -o "$archive" "https://github.com/cocogitto/cocogitto/releases/download/$VERSION/cocogitto-$VERSION-x86_64-unknown-linux-musl.tar.gz"
+        echo "$SHA256  $archive" | sha256sum -c -
+        tar -xzf "$archive" -C "$dir" --strip-components=1 x86_64-unknown-linux-musl/cog
+        echo "$dir" >> "$GITHUB_PATH"

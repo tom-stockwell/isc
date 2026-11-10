@@ -1,0 +1,25 @@
+# cocogitto: Conventional Commit checks, version bumps and release notes.
+# https://docs.cocogitto.io/reference/config.html
+#
+# isc only asks cocogitto for versions (cog bump --dry-run) and notes (cog
+# changelog); tagging is done by `just tag-release`, and there's no CHANGELOG.md.
+
+tag_prefix = "v"
+# History before the first release predates Conventional Commits.
+from_latest_tag = true
+ignore_merge_commits = true
+disable_bump_commit = true
+disable_changelog = true
+
+# `just install-hooks` installs this as .git/hooks/commit-msg.
+[git_hooks.commit-msg]
+script = """#!/bin/sh
+set -e
+cog verify --file "$1"
+"""
+
+[changelog]
+template = "remote"
+remote = "github.com"
+owner = "tom-stockwell"
+repository = "isc"
