@@ -1,0 +1,51 @@
+# On a semantic version tag (pushed, or created by cut-release): build the
+# tarballs and publish a GitHub release with cocogitto's notes as its description.
+# It releases exactly the tag that triggered it (TAG); nothing here works out a
+# version.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_call:
+    inputs:
+      tag:
+        description: The release tag
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          fetch-depth: 0
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: ./.github/actions/setup-tools
+        with:
+          cog: "true"
+
+      - run: just check-tag "$TAG"
+      - run: just test
+      # Outside the checkout: goreleaser refuses to release from a dirty tree.
+      - run: just release-notes "$TAG" > "$RUNNER_TEMP/RELEASE_NOTES.md"
+
+      # Same goreleaser version as `just release-snapshot`. GORELEASER_CURRENT_TAG makes
+      # it release TAG rather than guess from the tags at HEAD (internal/pipe/git/git.go,
+      # getTag), so it always publishes the tag that triggered this workflow.
+      - uses: goreleaser/goreleaser-action@v6
+        with:
+          version: v2.15.0
+          args: release --clean --release-notes ${{ runner.temp }}/RELEASE_NOTES.md
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GORELEASER_CURRENT_TAG: ${{ env.TAG }}
