@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -96,4 +97,49 @@ func TestLoadMissingFile(t *testing.T) {
 	_, err := Load(filepath.Join(t.TempDir(), "missing.yaml"))
 	require.Error(t, err)
 	assert.ErrorAs(t, err, new(*LoadError))
+}
+
+const validISC = `apiVersion: mirror.openshift.io/v2alpha1
+kind: ImageSetConfiguration
+mirror:
+  operators:
+    - catalog: registry.redhat.io/redhat/redhat-operator-index:v4.21
+      packages:
+        - name: compliance-operator
+`
+
+func TestLoadNamed(t *testing.T) {
+	path := writeISC(t, validISC)
+	doc, err := LoadNamed("cluster-a", path)
+	require.NoError(t, err)
+	assert.Equal(t, "cluster-a", doc.Path)
+
+	bad := writeISC(t, "kind: ImageSetConfiguration\nmirror: {}\nmetadata: {}\n")
+	_, err = LoadNamed("cluster-b", bad)
+	var loadErr *LoadError
+	require.ErrorAs(t, err, &loadErr)
+	assert.Equal(t, "cluster-b", loadErr.Path)
+	assert.True(t, strings.HasPrefix(err.Error(), "cluster-b: "), err.Error())
+}
+
+func TestLoadReader(t *testing.T) {
+	doc, err := LoadReader(StdinName, strings.NewReader(validISC))
+	require.NoError(t, err)
+	assert.Equal(t, StdinName, doc.Path)
+	require.Len(t, doc.Config.Mirror.Operators, 1)
+	require.NotNil(t, doc.Node)
+
+	_, err = LoadReader(StdinName, strings.NewReader("kind: ImageSetConfiguration\nmirror: {}\nmetadata: {}\n"))
+	require.Error(t, err)
+	assert.True(t, strings.HasPrefix(err.Error(), StdinName+": "), err.Error())
+	assert.NotContains(t, err.Error(), os.TempDir(), "errors name <stdin>, not the temporary file")
+}
+
+func TestLoadReaderRemovesTempFile(t *testing.T) {
+	t.Setenv("TMPDIR", t.TempDir())
+	_, err := LoadReader(StdinName, strings.NewReader(validISC))
+	require.NoError(t, err)
+	left, err := os.ReadDir(os.TempDir())
+	require.NoError(t, err)
+	assert.Empty(t, left)
 }

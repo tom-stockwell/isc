@@ -1,0 +1,7 @@
+apiVersion: mirror.openshift.io/v2alpha1
+kind: ImageSetConfiguration
+mirror:
+  operators:
+    - catalog: example.com/catalogs/no-label:v4.21
+      packages:
+        - name: foo

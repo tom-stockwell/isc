@@ -18,4 +18,3 @@ jobs:
           go-version-file: go.mod
       - uses: ./.github/actions/setup-tools
       - run: just test
-      - run: just check-sync

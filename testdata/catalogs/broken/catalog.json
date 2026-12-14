@@ -1,0 +1,12 @@
+{"schema": "olm.package", "name": "heads", "defaultChannel": "stable"}
+{"schema": "olm.channel", "package": "heads", "name": "stable", "entries": [{"name": "heads.v1.0.0"}, {"name": "heads.v1.1.0"}]}
+{"schema": "olm.bundle", "package": "heads", "name": "heads.v1.0.0", "image": "example.com/heads-bundle:v1.0.0", "properties": [{"type": "olm.package", "value": {"packageName": "heads", "version": "1.0.0"}}]}
+{"schema": "olm.bundle", "package": "heads", "name": "heads.v1.1.0", "image": "example.com/heads-bundle:v1.1.0", "properties": [{"type": "olm.package", "value": {"packageName": "heads", "version": "1.1.0"}}]}
+{"schema": "olm.package", "name": "cycle", "defaultChannel": "stable"}
+{"schema": "olm.channel", "package": "cycle", "name": "stable", "entries": [{"name": "cycle.v1.2.0", "replaces": "cycle.v1.1.0"}, {"name": "cycle.v1.1.0", "replaces": "cycle.v1.0.0"}, {"name": "cycle.v1.0.0", "replaces": "cycle.v1.1.0"}]}
+{"schema": "olm.bundle", "package": "cycle", "name": "cycle.v1.0.0", "image": "example.com/cycle-bundle:v1.0.0", "properties": [{"type": "olm.package", "value": {"packageName": "cycle", "version": "1.0.0"}}]}
+{"schema": "olm.bundle", "package": "cycle", "name": "cycle.v1.1.0", "image": "example.com/cycle-bundle:v1.1.0", "properties": [{"type": "olm.package", "value": {"packageName": "cycle", "version": "1.1.0"}}]}
+{"schema": "olm.bundle", "package": "cycle", "name": "cycle.v1.2.0", "image": "example.com/cycle-bundle:v1.2.0", "properties": [{"type": "olm.package", "value": {"packageName": "cycle", "version": "1.2.0"}}]}
+{"schema": "olm.package", "name": "badsemver", "defaultChannel": "stable"}
+{"schema": "olm.channel", "package": "badsemver", "name": "stable", "entries": [{"name": "badsemver.v1.0"}]}
+{"schema": "olm.bundle", "package": "badsemver", "name": "badsemver.v1.0", "image": "example.com/badsemver-bundle:v1.0", "properties": [{"type": "olm.package", "value": {"packageName": "badsemver", "version": "1.0"}}]}

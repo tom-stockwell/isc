@@ -6,9 +6,6 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 set positional-arguments
 
-# oc-mirror commit the copy in internal/ocmirror/ is synced from.
-ocmirror_pin := `cat internal/ocmirror/PIN`
-
 # List the recipes
 default:
     @just --list
@@ -28,15 +25,6 @@ test:
 run *args:
     just --justfile "{{justfile()}}" build
     "{{justfile_directory()}}/dist/isc" "$@"
-
-# Refresh the pinned copy of oc-mirror code in internal/ocmirror/ from REF (default: PIN)
-sync-ocmirror ref=ocmirror_pin:
-    scripts/sync-ocmirror.sh "$1"
-
-# Fail if internal/ocmirror/ differs from a fresh sync at PIN
-check-sync: sync-ocmirror
-    git diff --exit-code -- internal/ocmirror tests/unit/testdata
-    test -z "$(git status --porcelain -- internal/ocmirror tests/unit/testdata)"
 
 # goreleaser for local snapshots, run with `go run` at a pinned version so nothing
 # needs installing (the newest release that builds with the Go version in go.mod).

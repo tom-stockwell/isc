@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -10,8 +11,12 @@ import (
 )
 
 func run(args ...string) (code int, stdout, stderr string) {
+	return runStdin("", args...)
+}
+
+func runStdin(stdin string, args ...string) (code int, stdout, stderr string) {
 	var out, errOut bytes.Buffer
-	code = execute("1.2.3", &out, &errOut, args)
+	code = execute("1.2.3", strings.NewReader(stdin), &out, &errOut, args)
 	return code, out.String(), errOut.String()
 }
 

@@ -1,0 +1,1 @@
+error: cycle.yaml: catalog example.com/catalogs/broken:v4.21: collect catalog "example.com/catalogs/broken:v4.21": failed to filter catalog: package "cycle" channel "stable" unable to filter head of channel: detected a cycle in the upgrade graph of the channel

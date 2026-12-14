@@ -1,0 +1,1 @@
+error: default-filtered.yaml: catalog example.com/catalogs/simple:v4.21: collect catalog "example.com/catalogs/simple:v4.21": failed to filter catalog: invalid default channel configuration for package "foo": the default channel "stable" was filtered out, a new default channel must be configured for this package

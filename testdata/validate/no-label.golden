@@ -1,0 +1,1 @@
+error: no-label.yaml: catalog example.com/catalogs/no-label:v4.21: the catalog image has no operators.operatorframework.io.index.configs.v1 label, so oc-mirror finds no configs in it

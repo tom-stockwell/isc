@@ -1,0 +1,6 @@
+{"schema": "olm.package", "name": "foo", "defaultChannel": "stable"}
+{"schema": "olm.channel", "package": "foo", "name": "stable", "entries": [{"name": "foo.v1.0.0"}, {"name": "foo.v1.1.0", "replaces": "foo.v1.0.0"}]}
+{"schema": "olm.channel", "package": "foo", "name": "fast", "entries": [{"name": "foo.v1.1.0"}, {"name": "foo.v1.2.0", "replaces": "foo.v1.1.0"}]}
+{"schema": "olm.bundle", "package": "foo", "name": "foo.v1.0.0", "image": "example.com/foo-bundle:v1.0.0", "properties": [{"type": "olm.package", "value": {"packageName": "foo", "version": "1.0.0"}}]}
+{"schema": "olm.bundle", "package": "foo", "name": "foo.v1.1.0", "image": "example.com/foo-bundle:v1.1.0", "properties": [{"type": "olm.package", "value": {"packageName": "foo", "version": "1.1.0"}}]}
+{"schema": "olm.bundle", "package": "foo", "name": "foo.v1.2.0", "image": "example.com/foo-bundle:v1.2.0", "properties": [{"type": "olm.package", "value": {"packageName": "foo", "version": "1.2.0"}}]}

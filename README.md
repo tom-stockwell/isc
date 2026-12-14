@@ -2,7 +2,7 @@
 
 `isc` builds, checks and edits [oc-mirror](https://github.com/openshift/oc-mirror) v2 ImageSetConfigurations (ISCs). It loads ISCs with oc-mirror's own code, so it accepts exactly what oc-mirror accepts.
 
-Status: early development. Only `isc version` exists so far; the planned commands are described in [docs/plans/](docs/plans/).
+Status: early development. `isc validate` and `isc version` exist so far; the planned commands are described in [docs/plans/](docs/plans/).
 
 ## Install
 
@@ -17,8 +17,16 @@ Or download a release tarball for linux/amd64 or linux/arm64 from the [releases 
 ## Usage
 
 ```
+isc validate [--offline] [--strict] [--cache-dir DIR] [--authfile FILE] [--tls-verify=false] [--fetch-timeout SECONDS] [-v] FILE...
 isc version
 ```
+
+`isc validate` checks that each ImageSetConfiguration is valid and that oc-mirror will run with it, before running oc-mirror. It runs oc-mirror's own loading and validation, then, unless `--offline`, oc-mirror's operator filter on each catalog, fetched the way oc-mirror fetches it and cached by digest (`--cache-dir`, default `${XDG_CACHE_HOME:-~/.cache}/isc`).
+
+- Findings go to stderr, one per line, e.g. `warning: isc.yaml: catalog registry.redhat.io/redhat/redhat-operator-index:v4.21: package foo: not in the catalog`.
+- `validation successful` (with the warning count, if any) goes to stdout only when there are no errors; `--strict` makes warnings fail too.
+- Exit codes: 0 valid, 1 invalid or couldn't check (e.g. a catalog fetch failed), 2 usage error.
+- `-` reads an ISC from stdin; `--offline` is a quick lint with no network, e.g. for a pre-commit hook.
 
 Planned pipeline:
 
@@ -38,7 +46,6 @@ just install-hooks     # once per clone: a commit-msg hook that checks Conventio
 just test              # gofmt check, go vet, go test
 just build             # dist/isc
 just run version       # build and run with arguments
-just sync-ocmirror     # refresh the pinned oc-mirror copy (internal/ocmirror/)
 just release-snapshot  # build every release target locally, without publishing
 ```
 

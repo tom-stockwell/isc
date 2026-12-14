@@ -24,7 +24,7 @@ go.mod                  module github.com/tom-stockwell/isc
 cmd/isc/                package main, the isc binary: cobra commands, flags, usage, exit codes; no logic
 internal/buildinfo/     what --version reports
 internal/yamlnode/      yaml.v3 node helpers, flattening, 2-space encoder
-internal/ocmirror/      pinned copy of oc-mirror code (config loading, validation, API types, filter conversion)
+internal/ocmirror/      code copied by hand from oc-mirror, in subpackages named after oc-mirror's (see its README.md)
 internal/isc/           ISC documents loaded with ocmirror/config: node tree plus typed view
 internal/catalog/       digest lookup, OCI copy, configs extraction, digest-keyed cache
 internal/{create,merge,optimise,validate,preview}/   optimise also uses internal/{olm,mirrorfilter,versions}/
@@ -40,7 +40,8 @@ Everything is under `internal/` until the APIs settle.
 Until the commands are built, the shared behaviour (input and output, loading with oc-mirror's code, messages, exit codes, catalog access, libraries) is defined in the tool plan's [Shared behaviour](docs/plans/isc-tool-plan.md#shared-behaviour-every-command) section: follow it, and change it there first. It moves here once it has proved out (the tool plan's last build step).
 
 - **Read-only against clusters:** `isc create --from-cluster` only lists and gets.
-- **Never edit `internal/ocmirror/` by hand:** it's a pinned copy of oc-mirror's code (commit in `internal/ocmirror/PIN`); change the pin and run `just sync-ocmirror`. The one exception is `internal/ocmirror/operator/exports.go`, hand-written wrappers that export the copied functions. `tests/unit/testdata/` is synced too.
+- **Use oc-mirror's code where isc must behave like oc-mirror:** copy the functions it needs by hand into `internal/ocmirror/`, following [internal/ocmirror/README.md](internal/ocmirror/README.md): subpackages named after oc-mirror's, one file per oc-mirror source file, a header giving the source commit and file, what was copied and every change, and only copied code in there (isc's own code goes elsewhere, and copied code nowhere else). Copy from the commit in `internal/ocmirror.Commit`, and add a row to the README's table.
+- **Don't change copied code** except as its header records. Moving to a newer oc-mirror means updating every copied file and `Commit` together.
 
 ## Go style
 

@@ -1,0 +1,5 @@
+apiVersion: mirror.openshift.io/v2alpha1
+kind: ImageSetConfiguration
+mirror:
+  operators:
+    - catalog: example.com/catalogs/simple:v4.21

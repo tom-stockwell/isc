@@ -1,0 +1,1 @@
+warning: missing-package.yaml: catalog example.com/catalogs/simple:v4.21: package nope: not in the catalog

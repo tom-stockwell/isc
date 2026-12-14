@@ -1,0 +1,2 @@
+error: load-errors.yaml: invalid configuration: release channel "stable-4.21": duplicate found in configuration
+error: load-errors.yaml: invalid configuration: blocked image "registry.example.com/(unclosed": invalid regular expression: error parsing regexp: missing closing ): `registry.example.com/(unclosed`

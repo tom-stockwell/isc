@@ -1,0 +1,1 @@
+error: empties-default.yaml: catalog example.com/catalogs/simple:v4.21: collect catalog "example.com/catalogs/simple:v4.21": failed to filter catalog: package "foo" channel "stable" has version range ">=1.2.0" that results in an empty channel
