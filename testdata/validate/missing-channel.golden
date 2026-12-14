@@ -1,0 +1,1 @@
+warning: missing-channel.yaml: catalog example.com/catalogs/simple:v4.21: package foo: channel nope: not in the catalog

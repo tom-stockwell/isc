@@ -2,7 +2,10 @@
 # Usage: sync-ocmirror.sh REF
 # Refreshes the pinned copy of oc-mirror code in internal/ocmirror/ (and the
 # testdata its tests read, in tests/unit/testdata/) from oc-mirror at REF. The only
-# change made to the copied code is the import paths. Run from the repository root.
+# change made to the copied code is the import paths. Most files are copied whole;
+# a few functions and constants are extracted by name (tools/extractfuncs), since
+# the rest of their file needs oc-mirror packages isc doesn't copy. Run from the
+# repository root.
 set -euo pipefail
 
 ref=${1:?usage: sync-ocmirror.sh REF}
@@ -21,6 +24,8 @@ git -C "$src" sparse-checkout set --no-cone \
     /internal/pkg/config/defaults.go /internal/pkg/config/defaults_test.go \
     /internal/pkg/config/metadata.go \
     '/internal/pkg/api/v2alpha1/*.go' '/internal/pkg/image/*.go' '/internal/pkg/consts/*.go' \
+    /internal/pkg/operator/catalog_handler.go /internal/pkg/operator/common.go \
+    /internal/pkg/manifest/oci-manifest.go '/internal/pkg/archive/utils/*.go' \
     /tests/unit/testdata/config/valid.yaml /tests/unit/testdata/config/valid-delete.yaml \
     /tests/unit/testdata/isc.yaml /tests/unit/testdata/delete-isc.yaml
 git -C "$src" fetch -q --depth 1 --filter=blob:none origin "$ref"
@@ -28,15 +33,29 @@ git -C "$src" checkout -q FETCH_HEAD
 commit=$(git -C "$src" rev-parse HEAD)
 
 dst=internal/ocmirror
-rm -rf "$dst/config" "$dst/api" "$dst/image" "$dst/consts" tests/unit/testdata
-mkdir -p "$dst/config" "$dst/api/v2alpha1" "$dst/image" "$dst/consts" tests/unit/testdata/config
+# internal/ocmirror/operator/ and manifest/ also hold a hand-written exports.go:
+# replace only the generated files there.
+rm -rf "$dst/config" "$dst/api" "$dst/image" "$dst/consts" "$dst/archive" tests/unit/testdata \
+    "$dst/operator/filter.go" "$dst/operator/common.go" "$dst/manifest/manifest.go"
+mkdir -p "$dst/config" "$dst/api/v2alpha1" "$dst/image" "$dst/consts" "$dst/archive/utils" \
+    "$dst/operator" "$dst/manifest" tests/unit/testdata/config
 cp "$src"/internal/pkg/config/*.go "$dst/config/"
 cp "$src"/internal/pkg/api/v2alpha1/*.go "$dst/api/v2alpha1/"
 cp "$src"/internal/pkg/image/*.go "$dst/image/"
 cp "$src"/internal/pkg/consts/*.go "$dst/consts/"
+cp "$src"/internal/pkg/archive/utils/*.go "$dst/archive/utils/"
 cp "$src"/tests/unit/testdata/config/*.yaml tests/unit/testdata/config/
 cp "$src"/tests/unit/testdata/isc.yaml "$src"/tests/unit/testdata/delete-isc.yaml tests/unit/testdata/
 cp "$src/LICENSE" "$dst/LICENSE"
+go run ./tools/extractfuncs -in "$src/internal/pkg/operator/catalog_handler.go" -package operator \
+    -source "oc-mirror internal/pkg/operator/catalog_handler.go" -out "$dst/operator/filter.go" \
+    filterPackage filterFromImageSetConfig filterCatalog handleRelatedImages
+go run ./tools/extractfuncs -in "$src/internal/pkg/operator/common.go" -package operator \
+    -source "oc-mirror internal/pkg/operator/common.go" -out "$dst/operator/common.go" \
+    operatorsConfigsV1Label
+go run ./tools/extractfuncs -in "$src/internal/pkg/manifest/oci-manifest.go" -package manifest \
+    -source "oc-mirror internal/pkg/manifest/oci-manifest.go" -out "$dst/manifest/manifest.go" \
+    getImageFromIndex
 
 find "$dst" -name '*.go' -exec sed -i \
     "s#github.com/openshift/oc-mirror/v2/internal/pkg/#$module/internal/ocmirror/#g" {} +

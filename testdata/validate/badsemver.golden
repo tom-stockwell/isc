@@ -1,0 +1,1 @@
+error: badsemver.yaml: catalog example.com/catalogs/broken:v4.21: collect catalog "example.com/catalogs/broken:v4.21": failed to filter catalog: invalid semantic version

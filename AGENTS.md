@@ -30,6 +30,7 @@ internal/catalog/       digest lookup, OCI copy, configs extraction, digest-keye
 internal/{create,merge,optimise,validate,preview}/   optimise also uses internal/{olm,mirrorfilter,versions}/
 testdata/{create,merge,optimise,validate,preview,catalogs}/
 scripts/                bash scripts behind the more involved just recipes
+tools/extractfuncs/     Go tool `just sync-ocmirror` uses to copy oc-mirror functions by name (not part of the binary)
 docs/plans/             plans, one per feature
 ```
 

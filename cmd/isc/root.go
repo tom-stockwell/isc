@@ -39,8 +39,9 @@ func usageArgs(validate cobra.PositionalArgs) cobra.PositionalArgs {
 }
 
 // execute runs isc with args and returns the process exit code.
-func execute(version string, stdout, stderr io.Writer, args []string) int {
+func execute(version string, stdin io.Reader, stdout, stderr io.Writer, args []string) int {
 	root := newRootCmd(buildinfo.New(version))
+	root.SetIn(stdin)
 	root.SetOut(stdout)
 	root.SetErr(stderr)
 	root.SetArgs(args)
@@ -75,5 +76,6 @@ func newRootCmd(info buildinfo.Info) *cobra.Command {
 	root.PersistentFlags().BoolVarP(&opts.verbose, "verbose", "v", false, "print decisions and progress on stderr")
 
 	root.AddCommand(newVersionCmd(info))
+	root.AddCommand(newValidateCmd(opts))
 	return root
 }

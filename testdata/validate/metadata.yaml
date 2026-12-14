@@ -1,0 +1,9 @@
+apiVersion: mirror.openshift.io/v2alpha1
+kind: ImageSetConfiguration
+metadata:
+  name: cluster-a
+mirror:
+  operators:
+    - catalog: example.com/catalogs/simple:v4.21
+      packages:
+        - name: foo

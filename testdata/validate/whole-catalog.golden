@@ -1,0 +1,1 @@
+warning: whole-catalog.yaml: catalog example.com/catalogs/simple:v4.21: no packages listed, so oc-mirror mirrors every package in the catalog (the head of each channel)

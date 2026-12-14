@@ -12,12 +12,18 @@ oc-mirror is licensed under the Apache License, Version 2.0: see [`LICENSE`](LIC
 | `api/v2alpha1/` | `internal/pkg/api/v2alpha1/`, every file |
 | `image/` | `internal/pkg/image/`, every file |
 | `consts/` | `internal/pkg/consts/`, every file |
+| `archive/utils/` | `internal/pkg/archive/utils/`, every file (the untar filter used to extract catalog configs) |
+| `operator/filter.go` | the functions `filterPackage`, `filterFromImageSetConfig`, `filterCatalog` and `handleRelatedImages` from `internal/pkg/operator/catalog_handler.go`, extracted by name with `tools/extractfuncs` (the rest of that file needs oc-mirror's mirror, manifest and log packages) |
+| `operator/common.go` | the constant `operatorsConfigsV1Label` from `internal/pkg/operator/common.go`, extracted by name |
+| `manifest/manifest.go` | the function `getImageFromIndex` from `internal/pkg/manifest/oci-manifest.go`, extracted by name (the rest of the package needs oc-mirror's mirror and log packages) |
 | `../../tests/unit/testdata/` | the four files `config/load_test.go` reads through `consts.TestFolder` |
 | `LICENSE` | `LICENSE` |
 
 ## Changes
 
 The only change is the import paths: `github.com/openshift/oc-mirror/v2/internal/pkg/` becomes `github.com/tom-stockwell/isc/internal/ocmirror/`. `pin.go` is generated and records the commit.
+
+Two files here are hand-written and not touched by the sync: `operator/exports.go` and `manifest/exports.go`, which export the unexported functions and constants copied next to them.
 
 ## Updating
 

@@ -1,0 +1,2 @@
+warning: missing-default.yaml: catalog example.com/catalogs/simple:v4.21: package foo: defaultChannel "nope" is not in the catalog
+error: missing-default.yaml: catalog example.com/catalogs/simple:v4.21: collect catalog "example.com/catalogs/simple:v4.21": failed to filter catalog: invalid default channel configuration for package "foo": specified default channel override "nope" does not exist in the filtered output
